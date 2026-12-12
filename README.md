@@ -1,6 +1,6 @@
 # Geometry
 
-Проверка commitlint
+Проверка commitlint вторая
 
 A cross-platform C++26 and Qt 6 application for exploring computational geometry algorithms. All rights reserved.
 
