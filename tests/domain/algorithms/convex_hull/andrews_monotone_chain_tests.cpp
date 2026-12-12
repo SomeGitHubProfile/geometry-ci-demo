@@ -17,7 +17,7 @@ TEST_CASE ("Convex hull of an empty range is empty") {
 
 TEST_CASE ("Convex hull of one point contains that point") {
     const std::vector<Point2D<>> points{{1.0, 2.0}};
-    const std::vector<Point2D<>> expected{{0.0, 0.0}};
+    const std::vector<Point2D<>> expected{{1.0, 2.0}};
 
     REQUIRE(andrews_monotone_chain(points) == expected);
 }
