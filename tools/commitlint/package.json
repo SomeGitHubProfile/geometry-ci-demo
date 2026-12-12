@@ -1,0 +1,15 @@
+{
+  "name": "commitlint",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "lint": "commitlint --config ../../commitlint.config"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0"
+  }
+}

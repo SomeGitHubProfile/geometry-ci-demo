@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Commitlint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22.12.0'
+          package-manager-cache: false
+
+      - name: Install dependencies
+        working-directory: tools/commitlint
+        run: npm ci
+
+      - name: Test commitlint plugin
+        working-directory: tools/commitlint
+        run: npm test
+
+      - name: Lint commit messages
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          PUSH_AFTER_SHA: ${{ github.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+
+        run: bash .github/scripts/commitlint/lint-commits.sh
+
+  platforms:
+    name: Platform pipeline (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-x64
+            runner: windows-latest
+            preset: ci-windows
+            qt_arch: win64_llvm_mingw
+            qt_tools: 'tools_llvm_mingw2217,qt.tools.win64_llvm_mingw2217'
+            coverage: false
+
+          - platform: linux-x64
+            runner: ubuntu-latest
+            preset: ci-linux
+            qt_arch: linux_gcc_64
+            qt_tools: ''
+            coverage: true
+
+          - platform: macos
+            runner: macos-latest
+            preset: ci-macos
+            qt_arch: clang_64
+            qt_tools: ''
+            coverage: false
+
+    uses: ./.github/workflows/platform-pipeline.yml
+
+    with:
+      platform: ${{ matrix.platform }}
+      runner: ${{ matrix.runner }}
+      preset: ${{ matrix.preset }}
+      qt_arch: ${{ matrix.qt_arch }}
+      qt_tools: ${{ matrix.qt_tools }}
+      coverage: ${{ matrix.coverage }}

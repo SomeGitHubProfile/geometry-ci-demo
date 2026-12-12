@@ -1,0 +1,196 @@
+name: Platform pipeline
+
+on:
+  workflow_call:
+    inputs:
+      platform:
+        required: true
+        type: string
+
+      runner:
+        required: true
+        type: string
+
+      preset:
+        required: true
+        type: string
+
+      qt_arch:
+        required: true
+        type: string
+
+      qt_tools:
+        required: false
+        type: string
+        default: ''
+
+      coverage:
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (${{ inputs.platform }})
+    runs-on: ${{ inputs.runner }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup build environment
+        uses: ./.github/actions/setup-build-environment
+        with:
+          python: false
+          qt_arch: ${{ inputs.qt_arch }}
+          qt_tools: ${{ inputs.qt_tools }}
+          build_tools: true
+
+      - name: Configure
+        run: cmake --preset ${{ inputs.preset }}
+
+      - name: Build
+        run: cmake --build --preset ${{ inputs.preset }} --parallel
+
+      - name: Save build tree
+        uses: ./.github/actions/save-build-tree
+        with:
+          platform: ${{ inputs.platform }}
+          preset: ${{ inputs.preset }}
+
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-diagnostics-${{ inputs.platform }}
+          path: |
+            build/${{ inputs.preset }}/CMakeFiles/CMakeConfigureLog.yaml
+            build/${{ inputs.preset }}/CMakeFiles/CMakeError.log
+            build/${{ inputs.preset }}/CMakeFiles/CMakeOutput.log
+            build/${{ inputs.preset }}/CMakeCache.txt
+          retention-days: 7
+          if-no-files-found: warn
+
+  test:
+    name: Test (${{ inputs.platform }})
+    needs: build
+    runs-on: ${{ inputs.runner }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup build environment
+        uses: ./.github/actions/setup-build-environment
+        with:
+          python: true
+          qt_arch: ${{ inputs.qt_arch }}
+          qt_tools: ${{ inputs.qt_tools }}
+          build_tools: false
+
+      - name: Restore build tree
+        uses: ./.github/actions/restore-build-tree
+        with:
+          platform: ${{ inputs.platform }}
+          preset: ${{ inputs.preset }}
+
+      - name: Create test report directory
+        run: cmake -E make_directory test-reports
+
+      - name: Run tests
+        run: >
+          ctest --preset ${{ inputs.preset }}
+          --output-on-failure
+          --output-junit test-reports/results.xml
+
+      - name: Generate coverage report
+        if: always() && inputs.coverage
+        working-directory: tools/coverage
+        run: |
+          python -m pip install -r requirements.txt
+          python -m src generate --build-dir ../../build/${{ inputs.preset }}
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports-${{ inputs.platform }}
+          path: |
+            test-reports/
+            build/${{ inputs.preset }}/Testing/Temporary/LastTest.log
+            build/${{ inputs.preset }}/Testing/Temporary/LastTestsFailed.log
+            build/${{ inputs.preset }}/coverage-report/
+          retention-days: 14
+          if-no-files-found: warn
+
+  deploy:
+    name: Deploy (${{ inputs.platform }})
+    needs: test
+    runs-on: ${{ inputs.runner }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup build environment
+        uses: ./.github/actions/setup-build-environment
+        with:
+          python: false
+          qt_arch: ${{ inputs.qt_arch }}
+          qt_tools: ${{ inputs.qt_tools }}
+          build_tools: true
+
+      - name: Restore build tree
+        uses: ./.github/actions/restore-build-tree
+        with:
+          platform: ${{ inputs.platform }}
+          preset: ${{ inputs.preset }}
+
+      - name: Deploy application
+        run: >
+          cmake --build --preset ${{ inputs.preset }}
+          --target geometry_deploy
+          --parallel
+
+      - name: Pack application (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          PRESET: ${{ inputs.preset }}
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          $binDir = Join-Path $env:GITHUB_WORKSPACE "build/$env:PRESET/bin"
+          $archive = Join-Path $env:RUNNER_TEMP "geometry-$env:PLATFORM.zip"
+          
+          Set-Location -LiteralPath $binDir
+
+          $items = Get-ChildItem -LiteralPath $binDir -Force |
+              Where-Object { $_.Name -ne 'tests' }
+
+          if (-not $items) {
+              throw "No application files found in $binDir"
+          }
+          
+          cmake -E tar "cf" "$archive" --format=zip -- $items.Name
+
+      - name: Pack application (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        env:
+          PRESET: ${{ inputs.preset }}
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          cd "build/$PRESET/bin"
+
+          zip -r -y "$RUNNER_TEMP/geometry-$PLATFORM.zip" . -x './tests/*' './tests/**' 'tests/*' 'tests/**'
+
+      - name: Upload application
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/geometry-${{ inputs.platform }}.zip
+          archive: false
+          retention-days: 30
+          if-no-files-found: error

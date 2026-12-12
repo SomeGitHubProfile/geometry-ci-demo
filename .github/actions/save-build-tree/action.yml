@@ -1,0 +1,28 @@
+name: Save build tree
+description: Archives and uploads the build tree artifact
+
+inputs:
+  platform:
+    description: Target platform name
+    required: true
+  preset:
+    description: CMake preset name
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Pack build tree
+      shell: pwsh
+      working-directory: build/${{ inputs.preset }}
+      env:
+        PLATFORM: ${{ inputs.platform }}
+      run: cmake -E tar "czf" "$env:RUNNER_TEMP/build-$env:PLATFORM.tar.gz" .
+
+    - name: Upload build tree
+      uses: actions/upload-artifact@v7
+      with:
+        path: ${{ runner.temp }}/build-${{ inputs.platform }}.tar.gz
+        archive: false
+        retention-days: 1
+        if-no-files-found: error

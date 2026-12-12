@@ -1,0 +1,55 @@
+# Build output and CMake-generated files
+/build/
+/build-*/
+/cmake-build-*/
+/out/
+/CMakeFiles/
+/CMakeCache.txt
+/cmake_install.cmake
+/CTestTestfile.cmake
+/Testing/
+Makefile
+build.ninja
+.ninja_deps
+.ninja_log
+compile_commands.json
+
+# Local-only CMake settings
+CMakeUserPresets.json
+
+# Local IDE configuration
+.idea/
+.run/
+.vscode/
+*.user
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Compiled binaries and libraries
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.obj
+*.o
+*.a
+*.lib
+*.so
+*.so.*
+*.dylib
+*.app/
+*.dSYM/
+
+# Test and coverage artifacts
+*.gcda
+*.gcno
+*.gcov
+*.profraw
+*.profdata
+
+# Operating system files
+.DS_Store
+Thumbs.db

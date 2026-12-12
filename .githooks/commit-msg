@@ -1,0 +1,41 @@
+#!/bin/sh
+
+set -eu
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+
+COMMIT_MESSAGE_FILE="$1"
+
+case "$COMMIT_MESSAGE_FILE" in
+    /*)
+        ;;
+    *)
+        COMMIT_MESSAGE_FILE="$REPO_ROOT/$COMMIT_MESSAGE_FILE"
+        ;;
+esac
+
+NODE_EXECUTABLE="$(git -C "$REPO_ROOT" config --local --get hooks.nodeExecutable || true)"
+
+if [ -z "$NODE_EXECUTABLE" ]; then
+    NODE_EXECUTABLE="$(command -v node || true)"
+fi
+
+if [ -z "$NODE_EXECUTABLE" ]; then
+    echo "Node.js >= 22.12.0 is required for commitlint." >&2
+    echo "Configure hooks.nodeExecutable in local Git config." >&2
+    exit 127
+fi
+
+COMMITLINT_CLI="$REPO_ROOT/tools/commitlint/node_modules/@commitlint/cli/cli.js"
+
+if [ ! -f "$COMMITLINT_CLI" ]; then
+    echo "commitlint dependencies are not installed." >&2
+    echo "Run npm install in tools/commitlint." >&2
+    exit 127
+fi
+
+exec "$NODE_EXECUTABLE" \
+    "$COMMITLINT_CLI" \
+    --config "$REPO_ROOT/commitlint.config.js" \
+    --cwd "$REPO_ROOT" \
+    --edit "$COMMIT_MESSAGE_FILE"

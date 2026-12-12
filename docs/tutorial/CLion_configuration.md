@@ -1,0 +1,1 @@
+If CMake variable DEV_DEPLOY_QT_RUNTIME equals to OFF, then for each executable target (for each name added via add_executable) you should update `Environment Variables` property inside CLion target configuration window by adding path to the mingw dlls. Example `Environment Variables`: `PATH="REPLACE-with-your-Qt-version\\mingw_64\\bin;$PATH$"`

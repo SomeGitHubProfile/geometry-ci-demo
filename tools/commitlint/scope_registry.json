@@ -1,0 +1,88 @@
+{
+    "types": [
+        "feat",
+        "fix",
+        "docs",
+        "style",
+        "refactor",
+        "perf",
+        "test",
+        "build",
+        "ci",
+        "chore",
+        "revert",
+        "init"
+    ],
+    "scopes": {
+        "shared_utils": {
+            "interface": true,
+            "cmakeTargets": ["geometry_shared_utils"],
+            "paths": ["src/shared_utils/**"]
+        },
+        "maths": {
+            "interface": true,
+            "cmakeTargets": ["geometry_maths"],
+            "paths": ["src/maths/**"]
+        },
+        "domain": {
+            "interface": false,
+            "cmakeTargets": ["geometry_algorithms"],
+            "paths": ["src/domain/**"]
+        },
+        "application": {
+            "interface": false,
+            "cmakeTargets": ["geometry_application"],
+            "paths": ["src/application/**"]
+        },
+        "presenter": {
+            "interface": false,
+            "cmakeTargets": ["geometry_presentation"],
+            "paths": ["src/presentation/**"]
+        },
+        "ui": {
+            "interface": false,
+            "cmakeTargets": ["geometry_ui"],
+            "paths": ["src/ui/**"]
+        },
+        "render": {
+            "interface": true,
+            "cmakeTargets": ["geometry_ui_render"],
+            "paths": ["src/ui/render/**"]
+        },
+        "render_backend": {
+            "interface": false,
+            "cmakeTargets": ["geometry_ui_render_backend"],
+            "paths": ["src/ui/render/backend/**"]
+        },
+        "render_opengl": {
+            "interface": false,
+            "cmakeTargets": ["geometry_ui_render_opengl"],
+            "paths": ["src/ui/render/opengl/**"]
+        },
+        "app": {
+            "interface": false,
+            "cmakeTargets": ["geometry"],
+            "paths": ["src/app/**"]
+        },
+        "deps": {
+            "interface": false,
+            "cmakeTargets": [],
+            "paths": []
+        },
+        "config": {
+            "interface": false,
+            "cmakeTargets": [],
+            "paths": []
+        },
+        "tools/coverage": {
+            "interface": false,
+            "cmakeTargets": [],
+            "paths": ["tools/coverage/**"]
+        },
+        "tools/commitlint": {
+            "interface": false,
+            "cmakeTargets": [],
+            "paths": ["tools/commitlint/**"]
+        }
+    }
+}

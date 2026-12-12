@@ -1,0 +1,32 @@
+name: Restore build tree
+description: Downloads and extracts the build tree archive
+
+inputs:
+  platform:
+    description: Target platform name
+    required: true
+  preset:
+    description: CMake preset name
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Download build tree
+      uses: actions/download-artifact@v8
+      with:
+        name: build-${{ inputs.platform }}.tar.gz
+        path: ${{ runner.temp }}
+
+    - name: Prepare build directory
+      shell: pwsh
+      env:
+        PRESET: ${{ inputs.preset }}
+      run: cmake -E make_directory "build/$env:PRESET"
+
+    - name: Extract build tree
+      shell: pwsh
+      working-directory: build/${{ inputs.preset }}
+      env:
+        PLATFORM: ${{ inputs.platform }}
+      run: cmake -E tar "xzf" "$env:RUNNER_TEMP/build-$env:PLATFORM.tar.gz"

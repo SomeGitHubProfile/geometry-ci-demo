@@ -1,0 +1,89 @@
+name: Setup build environment
+description: Install CMake, Ninja, Qt and compiler runtime dependencies.
+
+inputs:
+  python:
+    description: Python setup
+    required: true
+
+  qt_arch:
+    description: Qt target architecture
+    required: true
+
+  qt_tools:
+    description: Additional Qt tools
+    required: true
+
+  build_tools:
+    description: Cmake and Ninja
+    required: true
+
+runs:
+  using: composite
+
+  steps:
+    - name: Setup Python
+      if: inputs.python == 'true'
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.14'
+
+    - name: Install CMake and Ninja
+      if: inputs.build_tools == 'true'
+      shell: bash
+      run: |
+        python -m pip install cmake==4.3.1 ninja==1.13.2
+
+    - name: Install Qt (Windows)
+      if: runner.os == 'Windows'
+      uses: jurplel/install-qt-action@v4.5.0
+      with:
+        version: '6.12.0'
+        arch: ${{ inputs.qt_arch }}
+        tools: ${{ inputs.qt_tools }}
+        dir: ${{ github.workspace }}/.ci-qt
+        cache: true
+        aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@refs/pull/1000/head'
+
+    - name: Install Qt (Linux/macOS)
+      if: runner.os != 'Windows'
+      uses: jurplel/install-qt-action@v4.5.0
+      with:
+        version: '6.12.0'
+        arch: ${{ inputs.qt_arch }}
+        dir: ${{ github.workspace }}/.ci-qt
+        cache: true
+        aqtversion: '==3.3.0'
+
+    - name: Add Qt and LLVM-MinGW to PATH (Windows)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        $qtBin = Join-Path $env:QT_ROOT_DIR 'bin'
+
+        $compilerBin = [System.IO.Path]::GetFullPath(
+            (Join-Path $env:QT_ROOT_DIR '..\..\Tools\llvm-mingw2217_64\bin')
+        )
+
+        foreach ($directory in @($qtBin, $compilerBin)) {
+            if (-not (Test-Path $directory)) {
+                throw "Runtime directory not found: $directory"
+            }
+
+            Add-Content -Path $env:GITHUB_PATH `
+                -Value $directory `
+                -Encoding utf8NoBOM
+        }
+
+    - name: Add Qt to PATH (Linux/macOS)
+      if: runner.os != 'Windows'
+      shell: bash
+      run: |
+        printf '%s\n' "$QT_ROOT_DIR/bin" >> "$GITHUB_PATH"
+
+    - name: Remove BusyBox from PATH (Windows)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        $cleanPath = ($env:PATH -split ';' | Where-Object { $_ -and ($_ -notmatch 'busybox') }) -join ';'
+        "PATH=$cleanPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
