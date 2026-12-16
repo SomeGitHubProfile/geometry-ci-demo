@@ -1,10 +1,6 @@
 add_library(
     geometry_application
     STATIC
-    include/geometry/application/orientation_predicate/orientation_predicate_use_case.hpp
-    include/geometry/application/orientation_predicate/compute_orientation_predicate.hpp
-    compute_orientation_predicate.cpp
-
     include/geometry/application/convex_hull/convex_hull_use_case.hpp
     include/geometry/application/convex_hull/compute_convex_hull.hpp
     compute_convex_hull.cpp
