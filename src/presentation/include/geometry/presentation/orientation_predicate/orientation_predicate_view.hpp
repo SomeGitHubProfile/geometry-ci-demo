@@ -8,58 +8,65 @@
 #include <string>
 
 namespace geometry::presentation::orientation_predicate {
-    enum class OrientationSide : std::int8_t {
-        Right = -1,
-        OnLine = 0,
-        Left = 1
-    };
 
-    struct CanvasPoint {
-        double x{};
-        double y{};
-    };
+enum class OrientationSide : std::int8_t {
+    Right = -1,
+    OnLine = 0,
+    Left = 1
+};
 
-    struct PresentedPoint {
-        CanvasPoint relative_position;
-        std::string world_coordinates;
-    };
+enum class CoordinateAxis : std::uint8_t {
+    X = 0,
+    Y = 1
+};
 
-    struct OrientationPredicateViewState {
-        std::array<std::optional<PresentedPoint>, 3> points;
-        std::uint64_t frame_revision{};
+struct WorldPoint {
+    std::string x;
+    std::string y;
+};
 
-        std::array<std::string, 3> y_inputs;
-        std::array<std::string, 3> y_input_errors;
+struct PresentedPoint {
+    WorldPoint coordinates;
+    std::string world_coordinates;
+};
 
-        bool online_recalculation{true};
-        bool infinite_precision_enabled{};
-        bool has_double_result{};
-        bool has_infinite_result{};
+struct OrientationPredicateViewState {
+    std::array<std::optional<PresentedPoint>, 3> points;
+    std::array<std::array<std::string, 2>, 3> coordinate_inputs;
+    std::array<std::array<std::string, 2>, 3> coordinate_input_errors;
 
-        OrientationSide effective_side{OrientationSide::OnLine};
+    bool online_recalculation{true};
+    bool infinite_precision_enabled{};
+    bool has_double_result{};
+    bool has_infinite_result{};
+    OrientationSide double_side{OrientationSide::OnLine};
+    OrientationSide infinite_side{OrientationSide::OnLine};
 
-        std::string last_event;
-        std::string double_world_state;
-        std::string infinite_world_state;
-    };
+    std::string last_event;
+    std::string double_world_state;
+    std::string infinite_world_state;
+};
 
-    class OrientationPredicateView {
-    public:
-        using PointAddedHandler = std::function<void(CanvasPoint)>;
-        using PointRemovedHandler = std::function<void(std::size_t)>;
-        using PointMovedHandler = std::function<void(std::size_t, CanvasPoint)>;
-        using BooleanChangedHandler = std::function<void(bool)>;
-        using YInputChangedHandler = std::function<void(std::size_t, std::string)>;
+class OrientationPredicateView {
+public:
+    using PointAddedHandler = std::function<void(WorldPoint)>;
+    using PointRemovedHandler = std::function<void(std::size_t)>;
+    using PointMovedHandler = std::function<void(std::size_t, WorldPoint)>;
+    using BooleanChangedHandler = std::function<void(bool)>;
+    using CoordinateInputChangedHandler = std::function<void(std::size_t, CoordinateAxis, std::string)>;
+    using LoadExampleHandler = std::function<void()>;
 
-        virtual ~OrientationPredicateView() = default;
+    virtual ~OrientationPredicateView() = default;
 
-        virtual void set_handler_add_point(PointAddedHandler handler) = 0;
-        virtual void set_handler_remove_point(PointRemovedHandler handler) = 0;
-        virtual void set_handler_move_point(PointMovedHandler handler) = 0;
-        virtual void set_handler_online_recalculation_changed(BooleanChangedHandler handler) = 0;
-        virtual void set_handler_infinite_precision_changed(BooleanChangedHandler handler) = 0;
-        virtual void set_handler_y_input_changed(YInputChangedHandler handler) = 0;
+    virtual void set_handler_add_point(PointAddedHandler handler) = 0;
+    virtual void set_handler_remove_point(PointRemovedHandler handler) = 0;
+    virtual void set_handler_move_point(PointMovedHandler handler) = 0;
+    virtual void set_handler_online_recalculation_changed(BooleanChangedHandler handler) = 0;
+    virtual void set_handler_infinite_precision_changed(BooleanChangedHandler handler) = 0;
+    virtual void set_handler_coordinate_input_changed(CoordinateInputChangedHandler handler) = 0;
+    virtual void set_handler_load_example(LoadExampleHandler handler) = 0;
 
-        virtual void draw(const OrientationPredicateViewState& state) = 0;
-    };
+    virtual void draw(const OrientationPredicateViewState& state) = 0;
+};
+
 }
