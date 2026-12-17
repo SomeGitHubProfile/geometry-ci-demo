@@ -7,6 +7,9 @@
 
 #include <geometry/ui/configure_render.hpp>
 
+#include <geometry/presentation/orientation_predicate/orientation_predicate_presenter.hpp>
+#include <geometry/ui/orientation_predicate_widget/orientation_predicate_canvas.hpp>
+
 #include <geometry/application/convex_hull/compute_convex_hull.hpp>
 #include <geometry/presentation/convex_hull/convex_hull_presenter.hpp>
 #include <geometry/ui/convex_hull_widget/convex_hull_widget.hpp>
@@ -26,6 +29,10 @@ int main(int argc, char* argv[]) {
     auto* overview = new QLabel{QStringLiteral("Computational Geometry")};
     overview->setAlignment(Qt::AlignCenter);
     window.add_tab(QStringLiteral("Overview"), overview);
+
+    auto* orientation_predicate_widget = new geometry::ui::orientation_predicate::OrientationPredicateCanvas{};
+    auto orientation_predicate_presenter = std::make_unique<geometry::presentation::orientation_predicate::OrientationPredicatePresenter>(*orientation_predicate_widget);
+    window.add_tab(QStringLiteral("Orientation predicate"), orientation_predicate_widget);
 
     geometry::application::ComputeConvexHull compute_convex_hull{};
     auto* convex_hull_widget = new geometry::ui::convex_hull::ConvexHullWidget{};

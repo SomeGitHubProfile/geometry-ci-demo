@@ -7,6 +7,9 @@ qt_add_library(
     include/geometry/ui/utils/coordinate_plane_canvas.hpp utils/coordinate_plane_canvas.cpp
     include/geometry/ui/configure_render.hpp configure_render.cpp
 
+    include/geometry/ui/orientation_predicate_widget/orientation_predicate_canvas.hpp
+    orientation_predicate_canvas.cpp
+
     include/geometry/ui/convex_hull_widget/convex_hull_widget_descriptors.hpp
     include/geometry/ui/convex_hull_widget/convex_hull_widget.hpp convex_hull_widget.cpp
 

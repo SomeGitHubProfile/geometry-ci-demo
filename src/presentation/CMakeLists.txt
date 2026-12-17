@@ -1,6 +1,10 @@
 add_library(
     geometry_presentation
     STATIC
+    include/geometry/presentation/orientation_predicate/orientation_predicate_view.hpp
+    include/geometry/presentation/orientation_predicate/orientation_predicate_presenter.hpp
+    orientation_predicate_presenter.cpp
+
     include/geometry/presentation/convex_hull/convex_hull_view.hpp
     include/geometry/presentation/convex_hull/convex_hull_presenter.hpp
     convex_hull_presenter.cpp

@@ -185,14 +185,12 @@ private:
         if (digits.empty()) {
             digits.push_back(0);
         }
-        return;
     }
 
     void normalize_sign() noexcept {
         if (is_zero(digits_)) {
             negative_ = false;
         }
-        return;
     }
 
     static int compare_magnitudes(const digits_type& lhs, const digits_type& rhs) noexcept {
@@ -381,7 +379,6 @@ private:
 
         normalize(digits_);
         normalize_sign();
-        return;
     }
 
 public:
